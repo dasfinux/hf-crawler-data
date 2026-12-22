@@ -22,19 +22,31 @@ a longer history and deduplicate by source repository ID and commit SHA.
 
 ## Download
 
-No authentication is required for public assets:
+No authentication or GitHub CLI is required. This works with any `curl`
+version and overwrites existing local files:
 
 ```bash
-gh release download latest --repo dasfinux/hf-crawler-data \
-  --pattern '*.jsonl' --clobber --dir output
+mkdir -p output
+base="https://github.com/dasfinux/hf-crawler-data/releases/latest/download"
+for name in models.jsonl datasets.jsonl model_edges.jsonl; do
+  curl -fL --retry 3 "$base/$name" -o "output/$name"
+done
 ```
 
 Or download a specific date:
 
 ```bash
-gh release download data-2026-12-21 --repo dasfinux/hf-crawler-data \
-  --pattern '*.jsonl' --clobber --dir output
+tag="data-2026-12-21"
+mkdir -p output
+base="https://github.com/dasfinux/hf-crawler-data/releases/download/$tag"
+for name in models.jsonl datasets.jsonl model_edges.jsonl; do
+  curl -fL --retry 3 "$base/$name" -o "output/$name"
+done
 ```
+
+If your `gh` supports `--clobber`, you can alternatively use
+`gh release download latest --repo dasfinux/hf-crawler-data --pattern '*.jsonl' --dir output`.
+Older `gh` versions should omit `--clobber` and use a new/empty output directory.
 
 ## Scope and Rights
 
